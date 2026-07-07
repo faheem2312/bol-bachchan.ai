@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+::selection {
+  background: #2f6f4f33;
+}
+
+.word-chip {
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+.word-chip:hover {
+  transform: translateY(-1px);
+}
