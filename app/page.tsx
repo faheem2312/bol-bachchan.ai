@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import UploadPanel from '@/components/UploadPanel';
 import ResultsView from '@/components/ResultsView';
@@ -15,13 +15,63 @@ export default function Home() {
   const [statusMsg, setStatusMsg] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PronunciationResult | null>(null);
+  
+  const [modelReady, setModelReady] = useState(false);
+  const [isPreloading, setIsPreloading] = useState(false);
+  
   const workerRef = useRef<Worker | null>(null);
+  const pendingAudioRef = useRef<Float32Array | null>(null);
+
+  useEffect(() => {
+    // Spin up Web Worker immediately on mount to pre-download & cache the Whisper engine
+    const worker = new Worker('/worker/whisper.worker.js', { type: 'module' });
+    workerRef.current = worker;
+    setIsPreloading(true);
+
+    worker.onmessage = (e: MessageEvent) => {
+      const msg = e.data;
+      if (msg.type === 'progress') {
+        // Correct the percentage calculation (it is already returned in 0-100 format)
+        // Ensure progress is monotonic (never jumps backwards) for professional UX
+        const newProgress = Math.round(msg.progress || 0);
+        setProgress((prev) => Math.max(prev, newProgress));
+      } else if (msg.type === 'ready') {
+        setModelReady(true);
+        setIsPreloading(false);
+        setProgress(100);
+        
+        // If audio was queued up during pre-loading, start transcribing immediately
+        if (pendingAudioRef.current) {
+          setStage('transcribing');
+          setStatusMsg('Analyzing pronunciation…');
+          worker.postMessage({ type: 'transcribe', audio: pendingAudioRef.current });
+          pendingAudioRef.current = null;
+        }
+      } else if (msg.type === 'status') {
+        setStage('transcribing');
+        setStatusMsg(msg.message);
+      } else if (msg.type === 'done') {
+        const scored = scorePronunciation(msg.words);
+        setResult(scored);
+        setStage('done');
+      } else if (msg.type === 'error') {
+        setError(`Speech engine error: ${msg.message}`);
+        setStage('error');
+      }
+    };
+
+    worker.postMessage({ type: 'load' });
+
+    return () => {
+      worker.terminate();
+    };
+  }, []);
 
   const reset = () => {
     setStage('idle');
     setError(null);
     setResult(null);
-    setProgress(0);
+    // Keep modelReady and progress as is since model stays loaded in worker memory!
   };
 
   const handleFile = useCallback(async (file: Blob) => {
@@ -30,6 +80,7 @@ export default function Home() {
     try {
       const { samples, durationS } = await decodeAudioFile(file);
 
+      // Validate duration bounds with descriptively specific error outputs
       if (durationS < MIN_DURATION_S) {
         setError(
           `The audio is too short (${durationS.toFixed(1)}s). Please record or upload a sample of at least 2 seconds so the local AI has enough speech to analyze.`
@@ -45,44 +96,26 @@ export default function Home() {
         return;
       }
 
-      setStage('loading_model');
-      setStatusMsg('Loading speech model (first time only, ~40MB)…');
-
-      const worker = new Worker('/worker/whisper.worker.js', { type: 'module' });
-      workerRef.current = worker;
-
-      worker.onmessage = (e: MessageEvent) => {
-        const msg = e.data;
-        if (msg.type === 'progress') {
-          setProgress(Math.round((msg.progress || 0) * 100));
-        } else if (msg.type === 'status') {
-          setStage('transcribing');
-          setStatusMsg(msg.message);
-        } else if (msg.type === 'done') {
-          const scored = scorePronunciation(msg.words);
-          setResult(scored);
-          setStage('done');
-          worker.terminate();
-        } else if (msg.type === 'error') {
-          setError(`Processing failed: ${msg.message}`);
-          setStage('error');
-          worker.terminate();
-        }
-      };
-
-      worker.postMessage({ type: 'transcribe', audio: samples });
+      if (modelReady) {
+        setStage('transcribing');
+        setStatusMsg('Analyzing pronunciation…');
+        workerRef.current?.postMessage({ type: 'transcribe', audio: samples });
+      } else {
+        setStage('loading_model');
+        setStatusMsg('Loading speech model (first time only, ~40MB)…');
+        pendingAudioRef.current = samples;
+      }
     } catch (err: any) {
       setError(err?.message || 'Could not process this audio file.');
       setStage('error');
     }
-  }, []);
+  }, [modelReady]);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-between px-6 py-12 md:py-20">
       <div className="flex w-full flex-col items-center">
         {/* Header Section */}
         <div className="mb-12 max-w-2xl text-center">
-
           <h1 className="font-display text-5xl font-bold sm:text-6xl tracking-tight text-stone-950">
             BolBachchan<span className="text-emerald-800">.ai</span>
           </h1>
@@ -90,6 +123,20 @@ export default function Home() {
             Upload or record a speech sample. Get instant pronunciation scores and
             word-level feedback — completely privately, on your device.
           </p>
+
+          {/* Background Loading / Ready Status Indicator */}
+          {isPreloading && progress < 100 && (
+            <div className="mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-950/10 border border-stone-950/5 text-xs font-semibold text-emerald-950 animate-pulse">
+              <span className="h-2 w-2 rounded-full bg-amber-600" />
+              Pre-downloading Local Speech Engine: {progress}%
+            </div>
+          )}
+          {modelReady && (
+            <div className="mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-950/10 border border-stone-950/5 text-xs font-semibold text-emerald-950">
+              <span className="h-2 w-2 rounded-full bg-emerald-750" />
+              Local Speech Engine Ready
+            </div>
+          )}
         </div>
 
         {/* Content Section */}
