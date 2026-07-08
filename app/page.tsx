@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
+import Link from 'next/link';
 import UploadPanel from '@/components/UploadPanel';
 import ResultsView from '@/components/ResultsView';
 import { decodeAudioFile, MIN_DURATION_S, MAX_DURATION_S } from '@/lib/audio';
@@ -29,9 +30,16 @@ export default function Home() {
     try {
       const { samples, durationS } = await decodeAudioFile(file);
 
-      if (durationS < MIN_DURATION_S - 2 || durationS > MAX_DURATION_S + 2) {
+      if (durationS < MIN_DURATION_S) {
         setError(
-          `Recording is ${durationS.toFixed(1)}s. Please upload ${MIN_DURATION_S}-${MAX_DURATION_S} seconds of speech.`
+          `The audio is too short (${durationS.toFixed(1)}s). Please record or upload a sample of at least 2 seconds so the local AI has enough speech to analyze.`
+        );
+        setStage('idle');
+        return;
+      }
+      if (durationS > MAX_DURATION_S + 5) {
+        setError(
+          `The audio is too long (${durationS.toFixed(1)}s). Please keep your recording or upload under ${MAX_DURATION_S} seconds.`
         );
         setStage('idle');
         return;
@@ -70,48 +78,74 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="flex min-h-screen flex-col items-center px-6 py-16">
-      <div className="mb-12 max-w-2xl text-center">
-        <p className="mb-3 font-mono text-xs uppercase tracking-widest text-accent">
-          Pronunciation Coach
-        </p>
-        <h1 className="font-display text-4xl font-semibold sm:text-5xl">
-          Bolbachchan.ai
-        </h1>
-        <p className="mt-4 text-ink/60">
-          Upload or record 30–45 seconds of English speech. Get an instant score and
-          word-level feedback on what to work on — processed entirely on your device.
-        </p>
-      </div>
+    <main className="flex min-h-screen flex-col items-center justify-between px-6 py-12 md:py-20">
+      <div className="flex w-full flex-col items-center">
+        {/* Header Section */}
+        <div className="mb-12 max-w-2xl text-center">
 
-      {(stage === 'idle' || stage === 'error') && (
-        <UploadPanel onFileReady={handleFile} error={error} />
-      )}
-
-      {(stage === 'decoding' || stage === 'loading_model' || stage === 'transcribing') && (
-        <div className="flex w-full max-w-xl flex-col items-center gap-4 rounded-2xl border border-line bg-white/60 p-10 text-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-          <p className="text-sm text-ink/70">
-            {stage === 'decoding' && 'Decoding audio…'}
-            {stage === 'loading_model' && (statusMsg || 'Loading speech model…')}
-            {stage === 'transcribing' && (statusMsg || 'Analyzing pronunciation…')}
+          <h1 className="font-display text-5xl font-bold sm:text-6xl tracking-tight text-stone-950">
+            BolBachchan<span className="text-emerald-800">.ai</span>
+          </h1>
+          <p className="mt-4 text-base sm:text-lg text-emerald-950/75 max-w-lg mx-auto font-medium leading-relaxed">
+            Upload or record a speech sample. Get instant pronunciation scores and
+            word-level feedback — completely privately, on your device.
           </p>
-          {stage === 'loading_model' && progress > 0 && (
-            <div className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line">
-              <div
-                className="h-full bg-accent transition-all"
-                style={{ width: `${progress}%` }}
-              />
+        </div>
+
+        {/* Content Section */}
+        <div className="w-full flex justify-center">
+          {(stage === 'idle' || stage === 'error') && (
+            <UploadPanel onFileReady={handleFile} error={error} />
+          )}
+
+          {(stage === 'decoding' || stage === 'loading_model' || stage === 'transcribing') && (
+            <div className="flex w-full max-w-xl flex-col items-center gap-6 rounded-2xl glass-panel p-10 text-center border border-white/10 shadow-2xl">
+              <div className="relative flex items-center justify-center">
+                {/* Pulsing ring */}
+                <div className="absolute h-16 w-16 animate-ping rounded-full bg-emerald-500/20 opacity-75" />
+                <div className="relative h-12 w-12 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-semibold text-lg tracking-wide text-emerald-400">
+                  {stage === 'decoding' && 'Decoding Audio File'}
+                  {stage === 'loading_model' && 'Initializing Local AI Model'}
+                  {stage === 'transcribing' && 'Analyzing Pronunciation'}
+                </h3>
+                <p className="text-sm text-stone-400 max-w-sm mx-auto leading-relaxed">
+                  {stage === 'decoding' && 'Converting audio channels & sample rate…'}
+                  {stage === 'loading_model' && (statusMsg || 'Loading model (~40MB, cached in browser for fast future loads)…')}
+                  {stage === 'transcribing' && (statusMsg || 'Evaluating phonemes and speech cadence…')}
+                </p>
+              </div>
+              {stage === 'loading_model' && progress > 0 && (
+                <div className="w-full max-w-xs space-y-1.5 mt-2">
+                  <div className="flex justify-between text-[11px] text-stone-400 font-mono">
+                    <span>Downloading speech engine</span>
+                    <span>{progress}%</span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-stone-900 border border-stone-850">
+                    <div
+                      className="h-full bg-gradient-to-r from-emerald-500 to-emerald-300 transition-all duration-300 shadow-[0_0_12px_#10b981]"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           )}
+
+          {stage === 'done' && result && <ResultsView result={result} onReset={reset} />}
         </div>
-      )}
+      </div>
 
-      {stage === 'done' && result && <ResultsView result={result} onReset={reset} />}
-
-      <footer className="mt-16 max-w-xl text-center text-xs text-ink/40">
+      {/* Footer Section */}
+      <footer className="mt-16 max-w-2xl text-center text-sm text-emerald-950/80 font-semibold bg-emerald-950/5 px-6 py-4 rounded-2xl border border-emerald-950/10 backdrop-blur-sm leading-relaxed">
         No audio or transcript ever leaves your browser — inference runs locally via
-        an in-browser speech model. See the architecture doc for details.
+        an in-browser speech model. See the{' '}
+        <Link href="/architecture" className="underline hover:text-emerald-900 transition-colors">
+          architecture doc
+        </Link>{' '}
+        for details.
       </footer>
     </main>
   );

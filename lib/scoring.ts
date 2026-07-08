@@ -45,6 +45,7 @@ export interface PronunciationResult {
     flaggedCount: number;
     avgConfidence: number;
     speakingRateWpm: number;
+    durationS: number;
   };
 }
 
@@ -93,7 +94,7 @@ export function scorePronunciation(words: WordTiming[]): PronunciationResult {
       overallScore: 0,
       transcript: '',
       words: [],
-      summary: { wordCount: 0, flaggedCount: 0, avgConfidence: 0, speakingRateWpm: 0 },
+      summary: { wordCount: 0, flaggedCount: 0, avgConfidence: 0, speakingRateWpm: 0, durationS: 0 },
     };
   }
 
@@ -158,6 +159,7 @@ export function scorePronunciation(words: WordTiming[]): PronunciationResult {
       flaggedCount,
       avgConfidence: Math.round(avgConfidence * 100) / 100,
       speakingRateWpm: Math.round(speakingRateWpm),
+      durationS: Math.round(totalDuration * 10) / 10,
     },
   };
 }

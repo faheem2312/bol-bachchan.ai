@@ -3,7 +3,7 @@
 // bytes never leave the client.
 
 export const TARGET_SAMPLE_RATE = 16000;
-export const MIN_DURATION_S = 30;
+export const MIN_DURATION_S = 2;
 export const MAX_DURATION_S = 45;
 
 export interface DecodedAudio {
