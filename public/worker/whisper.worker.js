@@ -19,10 +19,14 @@ async function getTranscriber(onProgress) {
 
   // Prefer WebGPU (much faster) where the browser supports it; transparently
   // fall back to WASM otherwise. Both run entirely on-device either way.
+  // NOTE: uses the Xenova/whisper-tiny.en conversion specifically, because
+  // it was exported with output_attentions=True — required for word-level
+  // timestamps. Other ONNX conversions (e.g. onnx-community/*) often lack
+  // this and throw "Model outputs must contain cross attentions".
   const gpuAvailable = typeof navigator !== 'undefined' && !!navigator.gpu;
   try {
     if (gpuAvailable) {
-      transcriber = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-tiny.en', {
+      transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
         device: 'webgpu',
         dtype: 'fp32',
         progress_callback: onProgress,
@@ -34,7 +38,7 @@ async function getTranscriber(onProgress) {
     // fall through to WASM
   }
 
-  transcriber = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-tiny.en', {
+  transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
     device: 'wasm',
     dtype: 'q8',
     progress_callback: onProgress,
