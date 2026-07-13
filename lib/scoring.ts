@@ -59,18 +59,34 @@ function normalizeWord(raw: string): string {
   return raw.toLowerCase().replace(/[^a-z']/g, '');
 }
 
+const COMMON_CONTRACTIONS = new Set([
+  "i'm", "i've", "i'll", "i'd",
+  "you're", "you've", "you'll", "you'd",
+  "he's", "he'll", "he'd",
+  "she's", "she'll", "she'd",
+  "it's", "it'll",
+  "we're", "we've", "we'll", "we'd",
+  "they're", "they've", "they'll", "they'd",
+  "don't", "doesn't", "didn't",
+  "can't", "couldn't", "won't", "wouldn't", "shouldn't",
+  "isn't", "aren't", "wasn't", "weren't",
+  "haven't", "hasn't", "hadn't",
+  "let's", "here's", "there's", "that's",
+  "who's", "what's", "where's", "when's", "why's", "how's"
+]);
+
 function isLikelyRealWord(raw: string): boolean {
   const w = normalizeWord(raw);
   if (w.length === 0) return true;
-  if (COMMON_WORDS.has(w)) return true;
+  if (COMMON_WORDS.has(w) || COMMON_CONTRACTIONS.has(w)) return true;
 
   // Strip common suffixes and re-check.
   const stripped = [
-    w.replace(/'(s|re|ve|ll|d|t)$/, ''),
+    w.replace(/'(s|re|ve|ll|d|t|m)$/, ''),
     w.replace(/(ing|ed|es|s)$/, ''),
     w.replace(/ies$/, 'y'),
   ];
-  if (stripped.some((s) => s.length > 1 && COMMON_WORDS.has(s))) return true;
+  if (stripped.some((s) => (s.length > 1 || s === 'i') && COMMON_WORDS.has(s))) return true;
 
   // Very short tokens (a, i, ok) or numbers are treated as fine.
   if (w.length <= 2) return true;

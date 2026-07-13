@@ -18,6 +18,7 @@ export default function Home() {
   
   const [modelReady, setModelReady] = useState(false);
   const [isPreloading, setIsPreloading] = useState(false);
+  const [showPreloadingIndicator, setShowPreloadingIndicator] = useState(false);
   
   const workerRef = useRef<Worker | null>(null);
   const pendingAudioRef = useRef<Float32Array | null>(null);
@@ -28,6 +29,11 @@ export default function Home() {
     workerRef.current = worker;
     setIsPreloading(true);
 
+    // Delay showing the loader by 400ms to avoid layout shift/flickering for cached loads
+    const loaderDelay = setTimeout(() => {
+      setShowPreloadingIndicator(true);
+    }, 400);
+
     worker.onmessage = (e: MessageEvent) => {
       const msg = e.data;
       if (msg.type === 'progress') {
@@ -36,6 +42,7 @@ export default function Home() {
         const newProgress = Math.round(msg.progress || 0);
         setProgress((prev) => Math.max(prev, newProgress));
       } else if (msg.type === 'ready') {
+        clearTimeout(loaderDelay);
         setModelReady(true);
         setIsPreloading(false);
         setProgress(100);
@@ -64,6 +71,7 @@ export default function Home() {
 
     return () => {
       worker.terminate();
+      clearTimeout(loaderDelay);
     };
   }, []);
 
@@ -125,7 +133,7 @@ export default function Home() {
           </p>
 
           {/* Background Loading / Ready Status Indicator */}
-          {isPreloading && progress < 100 && (
+          {isPreloading && showPreloadingIndicator && progress < 100 && (
             <div className="mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-950/10 border border-stone-950/5 text-xs font-semibold text-emerald-950 animate-pulse">
               <span className="h-2 w-2 rounded-full bg-amber-600" />
               Pre-downloading Local Speech Engine: {progress}%
@@ -133,7 +141,7 @@ export default function Home() {
           )}
           {modelReady && (
             <div className="mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-950/10 border border-stone-950/5 text-xs font-semibold text-emerald-950">
-              <span className="h-2 w-2 rounded-full bg-emerald-750" />
+              <span className="h-2 w-2 rounded-full bg-emerald-600" />
               Local Speech Engine Ready
             </div>
           )}

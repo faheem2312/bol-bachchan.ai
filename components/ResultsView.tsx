@@ -191,9 +191,7 @@ export default function ResultsView({
                 <span key={i} className="relative inline-block">
                   <button
                     onClick={() => setActive(isActive ? null : w)}
-                    className={`word-chip rounded px-1.5 py-0.5 border text-base md:text-lg font-medium transition-all ${style.bg} ${style.text} ${style.border} ${style.glow} ${
-                      isWordFlagged ? 'cursor-pointer' : 'cursor-default border-transparent'
-                    } ${isActive ? 'ring-2 ring-emerald-400 border-emerald-400 bg-emerald-500/20' : ''}`}
+                    className={`word-chip rounded px-1.5 py-0.5 border text-base md:text-lg font-medium transition-all cursor-pointer ${style.bg} ${style.text} ${style.border} ${style.glow} ${isActive ? 'ring-2 ring-emerald-400 border-emerald-400 bg-emerald-500/20' : ''}`}
                   >
                     {w.word}
                   </button>
