@@ -27,8 +27,8 @@ export default function ArchitecturePage() {
             System Architecture
           </h1>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-mono text-stone-400">
-            <div><span className="text-stone-500">Project:</span> BolBachchan.ai</div>
-            <div><span className="text-stone-500">Author:</span> Livo AI SWE Assessment</div>
+            <div><span className="text-stone-500">Project:</span> pronounce.ai</div>
+            <div><span className="text-stone-500">Type:</span> On-Device AI Architecture</div>
             <div><span className="text-stone-500">Date:</span> July 2026</div>
           </div>
         </div>
@@ -39,7 +39,7 @@ export default function ArchitecturePage() {
           <div className="space-y-1">
             <h4 className="font-semibold text-white">In-Browser Processing</h4>
             <p className="leading-relaxed">
-              BolBachchan.ai runs the entire AI pipeline—audio decoding, transcription, and scoring—locally in the user's browser tab. No server-side audio data is transmitted, cached, or saved.
+              pronounce.ai runs the entire AI pipeline—audio decoding, transcription, and scoring—locally in the user's browser tab. No server-side audio data is transmitted, cached, or saved.
             </p>
           </div>
         </div>
@@ -50,7 +50,7 @@ export default function ArchitecturePage() {
             1. Overview
           </h2>
           <p className="text-sm md:text-base leading-relaxed text-stone-300">
-            BolBachchan.ai is a single-page Next.js app: a user records or uploads 30–45s
+            pronounce.ai is a single-page Next.js app: a user records or uploads 30–45s
             of English speech and gets a 0–100 pronunciation score with word-level
             highlights explaining what was unclear. The entire AI pipeline—audio
             decode, transcription, scoring—runs <strong>client-side, in the browser</strong>. There
@@ -110,7 +110,7 @@ export default function ArchitecturePage() {
             <h3 className="font-display text-lg font-medium text-stone-200">Alternatives Considered:</h3>
             <ul className="list-disc pl-5 space-y-2 text-sm text-stone-300">
               <li>
-                <strong className="text-white">Azure Speech Pronunciation Assessment</strong>: Purpose-built for this task (native phoneme-level GOP scoring). Rejected only because the assessment scoped this as a no-API-key build. This is what a production version should use.
+                <strong className="text-white">Azure Speech Pronunciation Assessment</strong>: Purpose-built for this task (native phoneme-level GOP scoring). Rejected only because this project is scoped as a no-API-key build. This is what a production version should use.
               </li>
               <li>
                 <strong className="text-white">OpenAI Whisper API</strong>: Accurate, simple, but requires a paid key, sends raw audio to a third-party server, and adds per-request latency/cost.

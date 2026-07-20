@@ -50,7 +50,7 @@ export interface PronunciationResult {
 }
 
 // A compact common-English wordlist check. In production this would be a
-// full CMU-dict-backed lookup; for this assessment we ship a ~2000-word
+// full CMU-dict-backed lookup; for this project we ship a ~2000-word
 // high-frequency list covering the vast majority of casual spoken English,
 // plus basic morphological stripping (plurals, -ed, -ing, contractions).
 import { COMMON_WORDS } from './wordlist';

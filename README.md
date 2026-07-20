@@ -1,6 +1,6 @@
-# Bolbachchan.ai - Pronunciation Coach
+# pronounce.ai - Pronunciation Coach
 
-A small AI product built for the Livo AI SWE assessment: upload or record
+A small AI product for speech evaluation: upload or record
 at max 45 seconds of English speech and get an instant pronunciation score with
 word-level highlights of unclear or mispronounced segments.
 
@@ -8,7 +8,7 @@ The entire AI pipeline - audio decoding, speech-to-text, and scoring - runs
 **client-side, in the browser**. There is no backend service, no database,
 and no API key anywhere in this build.
 
-- Live app: https://bol-bachchan-ai.vercel.app/
+- Live app: https://pronounce-ai.vercel.app/
 - In-app architecture writeup: `/architecture` route on the live app
 - Full architecture doc: `architecture.md` / `architecture.pdf` in this repo
   (components, model choice, scoring method, DPDP compliance, trade-offs)

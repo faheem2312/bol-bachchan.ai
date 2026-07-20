@@ -125,7 +125,7 @@ export default function Home() {
         {/* Header Section */}
         <div className="mb-12 max-w-2xl text-center">
           <h1 className="font-display text-5xl font-bold sm:text-6xl tracking-tight text-stone-950">
-            BolBachchan<span className="text-emerald-800">.ai</span>
+            pronounce<span className="text-emerald-800">.ai</span>
           </h1>
           <p className="mt-4 text-base sm:text-lg text-emerald-950/75 max-w-lg mx-auto font-medium leading-relaxed">
             Upload or record a speech sample. Get instant pronunciation scores and

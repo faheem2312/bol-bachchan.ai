@@ -1,14 +1,11 @@
 ---
-title: "Bolbachchan.ai - System Architecture"
-author: "Livo AI SWE Assessment"
+title: "pronounce.ai - System Architecture"
 date: "July 2026"
-geometry: margin=2.2cm
-fontsize: 10.5pt
 ---
 
 ## 1. Overview
 
-Bolbachchan.ai is a single-page Next.js app: a user records or uploads
+pronounce.ai is a single-page Next.js app: a user records or uploads
 30-45s of English speech, and gets a 0-100 pronunciation score with
 word-level highlights explaining what was unclear. The entire AI pipeline -
 audio decode, transcription, scoring - runs **client-side, in the browser**.
@@ -65,8 +62,8 @@ fail at runtime.
 Alternatives considered:
 
 - **Azure Speech Pronunciation Assessment** - purpose-built for this exact
- task (native phoneme-level GOP scoring). Rejected only because the
- assessment scoped this as a no-API-key build; this is what a production
+  task (native phoneme-level GOP scoring). Rejected only because this project is
+  scoped as a no-API-key build; this is what a production
  version should use (see Section 6).
 - **OpenAI Whisper API** - accurate, simple, but requires a paid key, sends
  raw audio to a third-party server, and adds per-request latency/cost.

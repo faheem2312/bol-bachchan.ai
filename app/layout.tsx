@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'BolBachchan.ai — Local Pronunciation Coach',
+  title: 'pronounce.ai — Local Pronunciation Coach',
   description: 'Upload or record 30–45s of English speech and get instant AI pronunciation feedback.',
 };
 
